@@ -153,6 +153,10 @@ Improvements
   generation to QuantumSession in a central place.
   (`PR #882 <https://github.com/eclipse-qrisp/Qrisp/pull/882>`_).
 
+- Refactored :func:`measure <qrisp.measure>`. It now has an accurate
+  docstring, more specific exceptions and dedicated tests
+  (`PR #912 <https://github.com/eclipse-qrisp/Qrisp/pull/912>`_).
+
 - **Faster resource estimation of modular multiplications in Jasp**
   The classical constants of the multiplication of a
   :class:`~qrisp.QuantumModulus` by a classical factor are now computed by
@@ -515,6 +519,18 @@ Bug Fixes
 
   (`PR #917 <https://github.com/eclipse-qrisp/Qrisp/pull/917>`_).
 
+* Under :func:`~qrisp.jasp.boolean_simulation`, measuring a single qubit
+  returned a ``uint64`` instead of a boolean, so ``~measure(qb)``, and
+  ``invert=True`` or ``ctrl_state=0`` on measured booleans, gave wrong
+  results. Measured qubits are now booleans, as with
+  :func:`~qrisp.jasp.jaspify`
+  (`PR #912 <https://github.com/eclipse-qrisp/Qrisp/pull/912>`_).
+
+* Outside of Jasp mode, :func:`measure <qrisp.measure>` raised a
+  ``ValueError`` for a :class:`~qrisp.QuantumArray` whose elements have
+  several qubits. Every qubit of the array now gets its own classical bit
+  (`PR #912 <https://github.com/eclipse-qrisp/Qrisp/pull/912>`_).
+
 * The multiplication of a :class:`~qrisp.QuantumModulus` by a classical factor
   (``qm *= X`` and ``qm * X``, and ``QuantumArray @ matrix``) now chooses the
   Montgomery shift from the number of qubits of the register, as the Montgomery
@@ -640,6 +656,12 @@ Compatibility
   generic ``Exception``. Code using ``except Exception:`` is unaffected
   (`PR #846 <https://github.com/eclipse-qrisp/Qrisp/pull/846>`_).
 
+* In Jasp mode, :func:`measure <qrisp.measure>` now raises a ``TypeError`` for
+  unsupported inputs and a ``RuntimeError`` when the quantum state is lost,
+  instead of a generic ``Exception``. The messages are unchanged, and code using
+  ``except Exception:`` is unaffected
+  (`PR #912 <https://github.com/eclipse-qrisp/Qrisp/pull/912>`_).
+
 * :ref:`IQPE <IQPE>` returns the phase instead of twice the phase modulo 1
   (see Bug Fixes). It raises a ``TypeError`` for a precision that is not an
   integer and, unless the precision is traced, a ``ValueError`` for a precision
@@ -658,6 +680,13 @@ Compatibility
   of ``"r"`` and stores its angles as ``alpha`` and ``beta``. ``PRXGate`` can now
   also be imported from ``qrisp.circuit.standard_operations``
   (`PR #949 <https://github.com/eclipse-qrisp/Qrisp/pull/949>`_).
+
+* The QCLA adder (``qcla``, ``cq_qcla`` and ``qq_qcla``) is deprecated and will
+  be removed in Qrisp v0.12. Calling any of these still works but emits a
+  ``QrispDeprecationWarning``. Removing it is part of the plan to introduce a
+  new quantum adder interface that will provide a single, unified way to select
+  an in-place adder
+  (`PR #1028 <https://github.com/eclipse-qrisp/Qrisp/pull/1028>`_).
 
 .. Add compatibility notes above this line
 
@@ -698,6 +727,10 @@ New Tutorials/ Updated Documentation
 
 API Changes
 -----------
+
+* Removed the deprecated ``qswitch`` function and its module
+  ``qrisp.alg_primitives.program_control.switch_case``. Use
+  :func:`q_switch <qrisp.q_switch>` instead.
 
 * The PyTket converter has been removed in this release: the
   ``qrisp.interface.converter.pytket_converter`` module and its exports,
@@ -787,6 +820,11 @@ API Changes
 
 Development
 -----------
+
+* Removed the obsolete ``src/qrisp/examples`` directory. These standalone
+  scripts were not part of the installed package and duplicated examples that
+  are maintained in the documentation
+  (`PR #1033 <https://github.com/eclipse-qrisp/Qrisp/pull/1033>`_).
 
 * Added ``jaspr_to_static_register_jaspr``, which rewrites a Jaspr so that all
   qubits come from a single register of fixed size allocated at program start.
@@ -911,6 +949,15 @@ Development
   on pull requests. Further packages are added as their examples are fixed
   (`PR #991 <https://github.com/eclipse-qrisp/Qrisp/pull/991>`_).
 
+* Updated the ``pyproject.toml`` license metadata to the
+  `PEP 639 <https://peps.python.org/pep-0639/>`_ SPDX format and removed the
+  deprecated license classifier
+  (`Issue #1044 <https://github.com/eclipse-qrisp/Qrisp/issues/1044>`_,
+  `PR #1048 <https://github.com/eclipse-qrisp/Qrisp/pull/1048>`_).
+
+* Added ``AGENTS.md`` to ``.gitignore`` so that developers can keep their own
+  agent conventions locally without committing them.
+
 Dependency Upgrades
 -------------------
 
@@ -949,11 +996,6 @@ Dependency Upgrades
   ``sphinx.ext.coverage``, ``sphinx.ext.todo`` and
   ``sphinx_toolbox.sidebar_links`` Sphinx extensions
   (`PR #961 <https://github.com/eclipse-qrisp/Qrisp/pull/961>`_).
-
-* Pinned ``qiskit`` to ``<2.6``. With qiskit 2.6.0 on Linux, importing
-  ``qiskit_aer``, ``pyscf`` or PennyLane Lightning after ``qrisp`` fails with
-  ``cannot allocate memory in static TLS block``
-  (`PR #976 <https://github.com/eclipse-qrisp/Qrisp/pull/976>`_).
 
 * Required ``iqm-client[qrisp]>=35.0.0`` in the ``iqm`` and ``dev-testing``
   dependency groups. Older releases do not provide the ``qrisp`` extra, so pip
