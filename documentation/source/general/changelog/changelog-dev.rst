@@ -17,6 +17,36 @@ changelog enforcement.
 New Features
 ------------
 
+- **Pytree-aware return signatures for** ``sample()`` **and**
+  ``expectation_value()``
+  The return structure now mirrors the structure of the sampling kernel's
+  return value.  For example ``return a, b, c`` from a kernel produces
+  ``(array_a, array_b, array_c)`` — a tuple of three 1D arrays — instead of
+  a single flat ``(shots, 3)`` array.  Nested tuples, lists, and dicts are
+  preserved (e.g. ``[ (a,b), c ]`` → ``[ (array_a, array_b), array_c ]``).
+  In ``sample()`` each leaf retains its native dtype (``bool`` stays
+  ``bool``, ``int`` stays ``int``) and array-valued leaves naturally stack
+  along the leading dimension (``(3,)`` → ``(shots, 3)``).
+  ``expectation_value()`` does not preserve leaf dtypes: an expectation
+  value is a mean, so every leaf comes back floating point (complex leaves
+  stay complex).  User-defined JAX pytree types raise a descriptive
+  ``TypeError``.  Kernels may also return a :ref:`QuantumArray`, which is
+  measured element-wise and decoded into an array of its own shape, also
+  under terminal sampling and ``@backend_sampler``.  QuantumVariables and
+  QuantumArrays may sit anywhere inside nested ``tuple``, ``list`` and
+  ``dict`` returns.
+  (`PR #749 <https://github.com/eclipse-qrisp/Qrisp/pull/749>`_)
+
+  **Breaking change:** Multi-value returns are now tuples of arrays instead
+  of a single 2D array.  Code that indexed ``res[:, i]`` must use
+  ``res[i]``.  The same applies to ``expectation_value()`` which now returns
+  a tuple of scalars for multi-value kernels.  The first parameter of
+  ``expectation_value()`` is renamed from ``state_prep`` to
+  ``sampling_kernel``, matching ``sample()``, and its undocumented
+  ``return_dict`` parameter, which only served
+  :func:`~qrisp.jasp.terminal_sampling` internally, is removed.
+  (`PR #749 <https://github.com/eclipse-qrisp/Qrisp/pull/749>`_)
+
 * **CUDA-Q interface.** Qrisp programs can now be compiled to and run on
   `CUDA-Q <https://nvidia.github.io/cuda-quantum/>`_, NVIDIA's platform for
   hybrid quantum-classical computing. The interface ships as the separate
@@ -185,6 +215,12 @@ Improvements
   longer contains progress bar text
   (`PR #991 <https://github.com/eclipse-qrisp/Qrisp/pull/991>`_).
 
+* **Faster modular inversion for** ``BigInteger`` **and Jasp Montgomery arithmetic:**
+  ``bi_modinv`` and Montgomery multiplication setup are now significantly faster
+  for large integers, speeding up Jasp resource estimation such as Shor's order
+  finding
+  (`PR #1055 <https://github.com/eclipse-qrisp/Qrisp/pull/1055>`_).
+
 Other New Features
 ------------------
 
@@ -227,6 +263,32 @@ Other New Features
 
 Bug Fixes
 ---------
+
+* Fixed :meth:`QubitOperator.expectation_value <qrisp.operators.qubit.QubitOperator.expectation_value>`
+  in Jasp mode for quantum types whose decoder does not return the measured
+  integer, such as a :ref:`QuantumFloat` with a non-zero exponent or a signed
+  one. The measured values were decoded before the terms were evaluated on
+  their bits, which gave wrong results. The registers are now sampled without
+  decoding (`PR #871 <https://github.com/eclipse-qrisp/Qrisp/pull/871>`_).
+
+* :meth:`QubitOperator.expectation_value <qrisp.operators.qubit.QubitOperator.expectation_value>`
+  now supports operators on any number of qubits. Operators acting on qubit 63
+  or higher raised an ``OverflowError``, and in Jasp mode without terminal
+  sampling the results of registers with 54 or more qubits lost bits.
+  Measurement outcomes and the masks of the terms are now split into chunks of
+  53 qubits. The qubits from index 0 up to the highest qubit index of the
+  operator are measured
+  (`PR #871 <https://github.com/eclipse-qrisp/Qrisp/pull/871>`_).
+
+* Fixed terminal sampling returning fewer than ``shots`` samples from
+  :func:`~qrisp.jasp.sample` when distinct measurement results decode to the
+  same value (e.g. under a ``post_processor`` that is not injective). The
+  counts of such outcomes are now summed instead of overwritten
+  (`PR #749 <https://github.com/eclipse-qrisp/Qrisp/pull/749>`_).
+
+* Fixed :func:`~qrisp.jasp.sample` ignoring its ``post_processor`` when
+  called outside of a Jasp-traced function
+  (`PR #749 <https://github.com/eclipse-qrisp/Qrisp/pull/749>`_).
 
 * Fixed the lowering of unsigned integers by
   :meth:`Jaspr.to_mlir <qrisp.jasp.Jaspr.to_mlir>` with
@@ -642,6 +704,13 @@ Bug Fixes
 
   (`PR #949 <https://github.com/eclipse-qrisp/Qrisp/pull/949>`_).
 
+* Fixed Qiskit circuits containing ``RYYGate`` failing to convert back to
+  Qiskit after :meth:`QuantumCircuit.from_qiskit
+  <qrisp.QuantumCircuit.from_qiskit>`, which also broke printing them.
+  ``RYYGate`` was not registered for import, so it was imported as a generic
+  gate that lost its angle.
+  (`PR #1059 <https://github.com/eclipse-qrisp/Qrisp/pull/1059>`_).
+
 Compatibility
 -------------
 
@@ -721,12 +790,87 @@ New Tutorials/ Updated Documentation
 * Fixed the installation verification command in the getting started documentation
   (`PR #935 <https://github.com/eclipse-qrisp/Qrisp/pull/935>`_).
 
+* :doc:`Dynamical Cooling tutorial </general/tutorial/dynamical_cooling>` - A new tutorial
+  on using Qrisp to implement the ground state preparation algorithm
+  by `Motlagh et al. <https://arxiv.org/abs/2404.05810>`_ with BlockEncodings
+  (`PR #987 <https://github.com/eclipse-qrisp/Qrisp/pull/987>`_).
 
+* Added the missing ``convert_to_prx`` pass to the pass table on the
+  :doc:`Pass Management </reference/Circuit Manipulation/Pass Management/index>`
+  page. The ``visualize`` debugging helper, which does not transform the
+  circuit, is now described in a separate "Debugging" section instead of the
+  pass tables
+  (`PR #1070 <https://github.com/eclipse-qrisp/Qrisp/pull/1070>`_).
+
+* Added a light/dark theme switcher to the documentation and fixed
+  light-only colors on the front page for dark mode
+  (`PR #1003 <https://github.com/eclipse-qrisp/Qrisp/pull/1003>`_).
 
 .. Add new tutorials above this line
 
 API Changes
 -----------
+
+* :meth:`QubitOperator.expectation_value <qrisp.operators.qubit.QubitOperator.expectation_value>`
+  takes the targeted standard deviation of the estimate either as an absolute
+  tolerance ``atol`` or as a tolerance ``rtol`` relative to the sum of the
+  absolute values of the operator's non-identity Pauli coefficients. The
+  default changed from an absolute precision of 0.01 to ``rtol=0.01``. The
+  number of shots therefore no longer grows with the size of the operator
+  and stays below about :math:`10^4`, while the absolute error of operators
+  whose coefficients sum to more than 1 grows accordingly. Pass ``atol=0.01``
+  to keep the previous accuracy. The same default applies to
+  :meth:`VQEProblem.run <qrisp.vqe.VQEProblem.run>` and
+  :meth:`VQEProblem.train_function <qrisp.vqe.VQEProblem.train_function>`
+  unless ``atol`` or ``rtol`` is passed in ``mes_kwargs``. The same default
+  applies to :meth:`DCQOProblem.run <qrisp.cold.DCQOProblem.run>`, which
+  takes ``atol`` or ``rtol``. Its ``precision`` argument is deprecated in
+  favor of ``atol``, which has the same meaning.
+
+  :meth:`VQEProblem.benchmark <qrisp.vqe.VQEProblem.benchmark>` takes
+  ``atol_range`` or ``rtol_range`` instead of ``precision_range``, which is
+  deprecated in favor of ``atol_range``. :ref:`VQEBenchmark` stores the
+  tolerances in the attributes ``atol`` and ``rtol`` (``None`` for the one
+  not used), and its run data has the entries ``atol`` and ``rtol``. The
+  attribute ``precision`` and the run data entry ``precision`` are
+  deprecated. Both emit a ``QrispDeprecationWarning``.
+
+  ``precision`` is deprecated in favor of ``atol``, which has the same
+  meaning, and ``diagonalisation_method`` is deprecated in favor of
+  ``diagonalization_method``. Both emit a ``QrispDeprecationWarning``. All
+  arguments after ``state_prep`` are now keyword-only. ``state_prep`` must
+  return a :ref:`QuantumVariable`; other return values, such as a
+  :ref:`QuantumArray`, raise a ``TypeError``. Previously, only a
+  ``QuantumArray`` of single-qubit variables happened to work, and only in
+  static mode. The ``measurement_data`` argument and the
+  ``QubitOperatorMeasurement`` class have been removed, as has the
+  ``measurement_data`` argument of ``VQEProblem.optimization_routine``. The
+  internal helpers ``get_measurement`` and ``get_jasp_measurement`` are no
+  longer importable from ``qrisp.operators``. In Jasp mode, ``backend``,
+  ``compile=False``, ``compilation_kwargs``, ``precompiled_qc`` and
+  ``subs_dic`` now raise a ``ValueError`` instead of being ignored, because
+  they only apply to static execution. Every measurement group now receives at least one shot,
+  so operators with groups of very small coefficients, or consisting only of
+  an identity term, no longer fail.
+
+  The grouping and shot allocation are now computed once, when
+  ``expectation_value`` is called, instead of on every evaluation of the
+  returned function. The returned function measures the operator as it was
+  at that time and accepts a ``subs_dic`` argument, so a parametrized circuit
+  passed as ``precompiled_qc`` can be evaluated for many parameter values with
+  a single function. :meth:`VQEProblem.run <qrisp.vqe.VQEProblem.run>` and
+  :meth:`DCQOProblem.run <qrisp.cold.DCQOProblem.run>` use this to avoid
+  recomputing the grouping in every optimization step. Passing ``subs_dic``
+  to ``expectation_value`` itself is deprecated and emits a
+  ``QrispDeprecationWarning``; pass it to the returned function instead
+  (`PR #871 <https://github.com/eclipse-qrisp/Qrisp/pull/871>`_).
+
+* Removed ``multi_hamiltonian_measurement`` from ``qrisp.operators``. It
+  called a method that no longer exists and failed with an ``AttributeError``
+  on every call. Use
+  :meth:`expectation_value <qrisp.operators.qubit.QubitOperator.expectation_value>`
+  for each Hamiltonian instead
+  (`PR #871 <https://github.com/eclipse-qrisp/Qrisp/pull/871>`_).
 
 * Removed the deprecated ``qswitch`` function and its module
   ``qrisp.alg_primitives.program_control.switch_case``. Use
@@ -1016,3 +1160,4 @@ First Time Contributors 🎉
 * `micpap25 <https://github.com/micpap25>`_
 * `JiriGuthJarkovsky <https://github.com/JiriGuthJarkovsky>`_
 * `Joswin-10 <https://github.com/Joswin-10>`_
+* `Mittalnew <https://github.com/Mittalnew>`_
