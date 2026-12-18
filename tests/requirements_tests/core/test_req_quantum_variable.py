@@ -13,7 +13,11 @@
 # *
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
-"""Requirement-based tests for QuantumVariable (REQ-K-0017 to REQ-K-0191)."""
+"""Requirement-based tests for QuantumVariable (REQ-K-0017 to REQ-K-0191).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/.
+"""
 
 import numpy as np
 import pytest
@@ -22,7 +26,10 @@ from qrisp import QuantumBool, QuantumFloat, QuantumSession, QuantumVariable, co
 
 
 class TestReqK0017NamedQubitCollection:
-    """REQ-K-0017: QuantumVariable represents a named collection of qubits."""
+    """REQ-K-0017: QuantumVariable represents a named collection of qubits.
+
+    Source: reference/index.rst
+    """
 
     def test_variable_holds_requested_number_of_named_qubits(self):
         """Normal case: the qubits are named after the variable and indexed in order."""
@@ -64,7 +71,10 @@ class TestReqK0017NamedQubitCollection:
 
 
 class TestReqK0018DecodeBitstrings:
-    """REQ-K-0018: QuantumVariable decodes bitstrings into human-readable values."""
+    """REQ-K-0018: QuantumVariable decodes bitstrings into human-readable values.
+
+    Source: reference/index.rst
+    """
 
     def test_decoder_returns_bitstring_with_first_qubit_first(self):
         """Normal case: the base decoder turns outcome 1 into the label '100'."""
@@ -111,7 +121,10 @@ class TestReqK0018DecodeBitstrings:
 
 
 class TestReqK0019EncodeValues:
-    """REQ-K-0019: QuantumVariable encodes human-readable values into bitstrings."""
+    """REQ-K-0019: QuantumVariable encodes human-readable values into bitstrings.
+
+    Source: reference/index.rst
+    """
 
     def test_slice_assignment_encodes_value(self):
         """Normal case: assigning 2.5 via [:] puts the variable into the state 2.5."""
@@ -158,7 +171,10 @@ class TestReqK0019EncodeValues:
 
 
 class TestReqK0187Delete:
-    """REQ-K-0187: QuantumVariable provides a method to delete itself."""
+    """REQ-K-0187: QuantumVariable provides a method to delete itself.
+
+    Source: reference/Core/QuantumVariable.rst
+    """
 
     def test_delete_deallocates_all_qubits(self):
         """Normal case: after deletion the variable is marked deleted and its qubits are freed."""
@@ -210,7 +226,10 @@ class TestReqK0187Delete:
 
 
 class TestReqK0188Measurement:
-    """REQ-K-0188: QuantumVariable provides a method to perform measurements."""
+    """REQ-K-0188: QuantumVariable provides a method to perform measurements.
+
+    Source: reference/Core/QuantumVariable.rst
+    """
 
     def test_measurement_returns_decoded_probabilities(self):
         """Normal case: a qubit in superposition yields both decoded values with probability 0.5."""
@@ -263,7 +282,10 @@ class TestReqK0188Measurement:
 
 
 class TestReqK0189MostLikely:
-    """REQ-K-0189: QuantumVariable provides a method to determine the most likely value."""
+    """REQ-K-0189: QuantumVariable provides a method to determine the most likely value.
+
+    Source: reference/Core/QuantumVariable.rst
+    """
 
     def test_most_likely_returns_value_with_highest_probability(self):
         """Normal case: of the outcomes 1 (p~0.96) and 0 (p~0.04), the value 1 is returned."""
@@ -313,7 +335,10 @@ class TestReqK0189MostLikely:
 
 
 class TestReqK0190Duplicate:
-    """REQ-K-0190: QuantumVariable provides a method to duplicate itself."""
+    """REQ-K-0190: QuantumVariable provides a method to duplicate itself.
+
+    Source: reference/Core/QuantumVariable.rst
+    """
 
     def test_duplicate_has_same_type_and_parameters(self):
         """Normal case: the duplicate is a QuantumFloat with the same size, exponent and sign."""
@@ -368,7 +393,10 @@ class TestReqK0190Duplicate:
 
 
 class TestReqK0191Uncompute:
-    """REQ-K-0191: QuantumVariable provides a method for uncomputation."""
+    """REQ-K-0191: QuantumVariable provides a method for uncomputation.
+
+    Source: reference/Core/QuantumVariable.rst
+    """
 
     def test_uncompute_deletes_result_and_keeps_inputs(self):
         """Normal case: an AND result is uncomputed while the inputs stay in superposition."""

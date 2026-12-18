@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for QuantumChar, QuantumString and custom quantum types (REQ-K-0020 to REQ-K-0140)."""
+"""Requirement-based tests for QuantumChar, QuantumString and custom quantum types (REQ-K-0020 to REQ-K-0140).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import datetime
 
@@ -48,22 +53,31 @@ class _QuantumDate(QuantumVariable):
 
 
 class _TupleDecodedVariable(QuantumVariable):
+    """Custom quantum type whose decoder returns tuples, which are hashable."""
+
     def decoder(self, i):
         return (i % 2, i // 2)
 
 
 class _FrozensetDecodedVariable(QuantumVariable):
+    """Custom quantum type whose decoder returns frozensets, which are hashable."""
+
     def decoder(self, i):
         return frozenset({i})
 
 
 class _ListDecodedVariable(QuantumVariable):
+    """Custom quantum type whose decoder returns lists, which are not hashable."""
+
     def decoder(self, i):
         return [i]
 
 
 class TestReqK0020QuantumChar:
-    """REQ-K-0020: The system provides the type QuantumChar for symbolic character computations."""
+    """REQ-K-0020: The system provides the type QuantumChar for symbolic character computations.
+
+    Source: reference/index.rst
+    """
 
     def test_quantum_char_holds_encoded_character(self):
         """Normal case: a QuantumChar set to 'f' is measured as 'f'."""
@@ -113,7 +127,10 @@ class TestReqK0020QuantumChar:
 
 
 class TestReqK0021QuantumString:
-    """REQ-K-0021: The system provides the type QuantumString for symbolic string computations."""
+    """REQ-K-0021: The system provides the type QuantumString for symbolic string computations.
+
+    Source: reference/index.rst
+    """
 
     def test_quantum_string_holds_encoded_text(self):
         """Normal case: a QuantumString set to 'hello world' is measured as 'hello world'."""
@@ -165,7 +182,10 @@ class TestReqK0021QuantumString:
 
 
 class TestReqK0137TypesSubclassQuantumVariable:
-    """REQ-K-0137: The quantum types provided by Qrisp are subclasses of QuantumVariable."""
+    """REQ-K-0137: The quantum types provided by Qrisp are subclasses of QuantumVariable.
+
+    Source: reference/Quantum Types/index.rst
+    """
 
     def test_basic_quantum_types_are_subclasses(self):
         """Normal case: QuantumFloat, QuantumBool, QuantumModulus and QuantumChar inherit from QuantumVariable."""
@@ -209,7 +229,10 @@ class TestReqK0137TypesSubclassQuantumVariable:
 
 
 class TestReqK0139CustomQuantumType:
-    """REQ-K-0139: Custom quantum types can be created by inheriting from QuantumVariable and adapting the decoder."""
+    """REQ-K-0139: Custom quantum types can be created by inheriting from QuantumVariable and adapting the decoder.
+
+    Source: reference/Quantum Types/index.rst
+    """
 
     def test_custom_date_type_from_documentation(self):
         """Normal case: the documented QuantumDate returns dates with the probabilities of the amplitudes."""
@@ -261,7 +284,10 @@ class TestReqK0139CustomQuantumType:
 
 
 class TestReqK0140HashableDecoderResults:
-    """REQ-K-0140: The decoder of a custom quantum type returns hashable values."""
+    """REQ-K-0140: The decoder of a custom quantum type returns hashable values.
+
+    Source: reference/Quantum Types/index.rst
+    """
 
     def test_tuple_results_are_usable_as_outcomes(self):
         """Normal case: a decoder returning tuples yields tuples as measurement outcomes."""

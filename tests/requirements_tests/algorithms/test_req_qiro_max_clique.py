@@ -14,7 +14,19 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for the QIRO MaxClique replacement routine (REQ-K-0217 to REQ-K-0220)."""
+"""Requirement-based tests for the QIRO MaxClique replacement routine (REQ-K-0217 to REQ-K-0220).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+
+The routine gets handmade measurement results instead of the results of a QAOA run. Character i of a bitstring is
+the value of vertex i. The QIRO tutorial (general/tutorial/QIROtutorial.ipynb) defines the correlation matrix M by
+M_ii = <Z_i> and M_ij = <Z_i Z_j>, where Z is +1 for the value 0 and -1 for the value 1. The name of a list tells
+which vertex or edge of the graph has the entry of M with the largest absolute value: VERTEX_1_ALWAYS_ONE gives
+M_11 = -1, EDGE_12_EQUAL gives M_12 = +1 and EDGE_23_OPPOSITE gives M_23 = -1. Only in EDGE_12_BOTH_ZERO vertices 1
+and 2 reach the same absolute value as their edge. The code checks edges first and therefore picks the edge.
+"""
 
 import networkx as nx
 import pytest
@@ -28,33 +40,40 @@ EDGE_12_EQUAL = ["01100", "00000", "11101", "10010"]
 EDGE_12_BOTH_ZERO = ["00000", "10011", "00001", "10010"]
 EDGE_01_EQUAL_K4 = ["1100", "0000", "1110", "0001"]
 EDGE_23_OPPOSITE = ["00100", "00010", "10101", "01010"]
-EDGE_13_OPPOSITE = ["01000", "00010", "11001", "10011"]
+EDGE_13_OPPOSITE = ["01000", "00010", "11101", "10011"]
 EDGE_13_OPPOSITE_NO_ISOLATED = ["0100", "0001", "1100", "1011"]
 ALL_CORRELATIONS_ZERO = [format(i, "05b") for i in range(32)]
 
 
 def _graph():
+    """Triangle of the vertices 1, 2 and 3, with vertex 0 attached to vertex 1 and the isolated vertex 4."""
     graph = nx.Graph([(0, 1), (1, 2), (2, 3), (1, 3)])
     graph.add_node(4)
     return graph
 
 
 def _result(bitstrings):
+    """Turn bitstrings into a measurement result in which all of them are equally likely."""
     return {bits: 1 / len(bitstrings) for bits in bitstrings}
 
 
 def _replace(graph, bitstrings, solutions=None, exclusions=None):
+    """Run the replacement routine on a measurement result made of the given bitstrings."""
     solutions = [] if solutions is None else solutions
     exclusions = [] if exclusions is None else exclusions
     return create_max_clique_replacement_routine(_result(bitstrings), [graph, solutions, exclusions])
 
 
 def _single_correlation(bitstrings, vertex):
+    """Calculate M_ii = <Z_i>, which is +1 for a vertex always measured as 0 and -1 for one always measured as 1."""
     return sum(p * (-1) ** int(bits[vertex]) for bits, p in _result(bitstrings).items())
 
 
 class TestReqK0217MaxCliqueAddVertex:
-    """REQ-K-0217: For a maximal M_ii >= 0 the routine adds vertex i to the clique and removes unconnected vertices."""
+    """REQ-K-0217: For a maximal M_ii >= 0 the routine adds vertex i to the clique and removes unconnected vertices.
+
+    Source: reference/Algorithms/qiro/implementations/QIROMaxClique.rst
+    """
 
     def test_vertex_joins_clique_and_unconnected_vertex_is_removed(self):
         """Normal case: vertex 1, always measured as 1, joins the clique and the isolated vertex 4 is removed."""
@@ -99,7 +118,7 @@ class TestReqK0217MaxCliqueAddVertex:
 
     @pytest.mark.xfail(
         reason=(
-            "The QIRO docs define M_ii = <Z_i>, which is +1 for a vertex always measured as 0. "
+            "The QIRO tutorial defines M_ii = <Z_i>, which is +1 for a vertex always measured as 0. "
             "The code adds a vertex only for a negative sign and removes it for a positive sign, "
             "so the documented rule 'M_ii >= 0 adds vertex i' is inverted."
         ),
@@ -117,7 +136,10 @@ class TestReqK0217MaxCliqueAddVertex:
 
 
 class TestReqK0218MaxCliqueRemoveVertex:
-    """REQ-K-0218: For a maximal M_ii < 0 the MaxClique replacement routine removes vertex i."""
+    """REQ-K-0218: For a maximal M_ii < 0 the MaxClique replacement routine removes vertex i.
+
+    Source: reference/Algorithms/qiro/implementations/QIROMaxClique.rst
+    """
 
     def test_vertex_is_removed(self):
         """Normal case: vertex 1, measured as 0 in every sample, is removed and recorded as excluded."""
@@ -150,7 +172,7 @@ class TestReqK0218MaxCliqueRemoveVertex:
 
     @pytest.mark.xfail(
         reason=(
-            "With M_ii = <Z_i> as defined in the QIRO docs, a vertex always measured as 1 has M_ii = -1. "
+            "With M_ii = <Z_i> as defined in the QIRO tutorial, a vertex always measured as 1 has M_ii = -1. "
             "The documented rule says remove it, but the code adds it to the clique (sign convention inverted)."
         ),
         strict=True,
@@ -166,7 +188,10 @@ class TestReqK0218MaxCliqueRemoveVertex:
 
 
 class TestReqK0219MaxCliqueKeepBothVertices:
-    """REQ-K-0219: For a maximal M_ij > 0 the routine adds i and j to the solution and removes unconnected vertices."""
+    """REQ-K-0219: For a maximal M_ij > 0 the routine adds i and j to the solution and removes unconnected vertices.
+
+    Source: reference/Algorithms/qiro/implementations/QIROMaxClique.rst
+    """
 
     def test_both_vertices_join_and_unconnected_vertex_is_removed(self):
         """Normal case: vertices 1 and 2 are always equal, both join the solution and isolated vertex 4 goes."""
@@ -213,7 +238,10 @@ class TestReqK0219MaxCliqueKeepBothVertices:
 
 
 class TestReqK0220MaxCliqueRemoveVerticesUnconnectedToBoth:
-    """REQ-K-0220: For a maximal M_ij < 0 the routine removes all vertices connected to neither i nor j."""
+    """REQ-K-0220: For a maximal M_ij < 0 the routine removes all vertices connected to neither i nor j.
+
+    Source: reference/Algorithms/qiro/implementations/QIROMaxClique.rst
+    """
 
     def test_vertices_connected_to_neither_are_removed(self):
         """Normal case: vertices 2 and 3 are always opposite, so vertices 0 and 4, connected to neither, are removed."""

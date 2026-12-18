@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for QuantumCircuit.append and QuantumCircuit.extend (REQ-K-0015 to REQ-K-0145)."""
+"""Requirement-based tests for QuantumCircuit.append and QuantumCircuit.extend (REQ-K-0015 to REQ-K-0145).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import pytest
 
@@ -24,6 +29,7 @@ from qrisp.circuit.standard_operations import Measurement
 
 
 def _instructions(qc: QuantumCircuit) -> list[tuple[str, list[int], list[int]]]:
+    """Return the name, qubit indices and clbit indices of every instruction."""
     return [
         (
             instr.op.name,
@@ -42,7 +48,10 @@ def _circuit_with_named_qubits(*names: str) -> QuantumCircuit:
 
 
 class TestReqK0144Append:
-    """REQ-K-0144: QuantumCircuit provides a method append that adds an operation or instruction."""
+    """REQ-K-0144: QuantumCircuit provides a method append that adds an operation or instruction.
+
+    Source: reference/Circuit Manipulation/generated/qrisp.QuantumCircuit.append.rst
+    """
 
     def test_append_operation_to_qubits(self):
         """Normal case: a CX gate appended to the qubits 0 and 1 becomes the last instruction."""
@@ -93,7 +102,10 @@ class TestReqK0144Append:
 
 
 class TestReqK0145AppendBroadcasting:
-    """REQ-K-0145: append broadcasts list arguments and reuses scalar arguments for every list element."""
+    """REQ-K-0145: append broadcasts list arguments and reuses scalar arguments for every list element.
+
+    Source: reference/Circuit Manipulation/generated/qrisp.QuantumCircuit.append.rst
+    """
 
     def test_scalar_control_is_reused_for_every_target(self):
         """Normal case: a CX with control 0 and targets [1, 2] becomes cx(0, 1) and cx(0, 2)."""
@@ -139,7 +151,10 @@ class TestReqK0145AppendBroadcasting:
 
 
 class TestReqK0015ExtendWithTranslation:
-    """REQ-K-0015: extend maps qubits and clbits between source and target circuit via translation_dic."""
+    """REQ-K-0015: extend maps qubits and clbits between source and target circuit via translation_dic.
+
+    Source: reference/Circuit Manipulation/generated/qrisp.QuantumCircuit.extend.rst
+    """
 
     def test_extend_with_reversed_qubit_order(self):
         """Normal case: as documented, mapping qubit i to qubit 3 - i mirrors the three controlled gates."""
@@ -200,7 +215,10 @@ class TestReqK0015ExtendWithTranslation:
 
 
 class TestReqK0016ExtendIdentityMapping:
-    """REQ-K-0016: Without translation_dic, extend maps qubits by matching identifiers."""
+    """REQ-K-0016: Without translation_dic, extend maps qubits by matching identifiers.
+
+    Source: reference/Circuit Manipulation/generated/qrisp.QuantumCircuit.extend.rst
+    """
 
     def test_extend_circuit_with_same_qubit_names(self):
         """Normal case: a clear copy has the same qubit names and receives all instructions."""

@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for Quantum Switch Case, implemented as q_switch (REQ-K-0117)."""
+"""Requirement-based tests for Quantum Switch Case, implemented as q_switch (REQ-K-0117).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import jax.numpy as jnp
 import pytest
@@ -49,6 +54,7 @@ DOCUMENTED_BRANCHES = [_add_one, _add_two, _do_nothing, _superpose_second_qubit]
 
 
 def _documented_quantum_switch(method="auto"):
+    """Run the quantum index example of the q_switch documentation with the given method."""
     operand = QuantumFloat(4)
     operand[:] = 1
     index = QuantumFloat(2)
@@ -58,7 +64,10 @@ def _documented_quantum_switch(method="auto"):
 
 
 class TestReqK0117QuantumSwitchCase:
-    """REQ-K-0117: The system provides an implementation of Quantum Switch Case."""
+    """REQ-K-0117: The system provides an implementation of Quantum Switch Case.
+
+    Source: reference/Primitives/index.rst, reference/Jasp/Ported Features.rst
+    """
 
     def test_quantum_index_executes_all_branches_in_superposition(self):
         """Normal case: as documented, an index in superposition applies each branch to its part of the state."""

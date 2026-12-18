@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for the Quantum Fourier Transform and Quantum Phase Estimation (REQ-K-0107, REQ-K-0108)."""
+"""Requirement-based tests for the Quantum Fourier Transform and Quantum Phase Estimation (REQ-K-0107, REQ-K-0108).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import numpy as np
 import pytest
@@ -25,17 +30,22 @@ DOCUMENTED_QPE_RESULT = {("00", 0.0): 0.25, ("10", 0.5): 0.25, ("01", 0.125): 0.
 
 
 def _documented_unitary(qv):
+    """Unitary of the QPE documentation example with the phases 0.5 and 0.125."""
     p(0.5 * 2 * np.pi, qv[0])
     p(0.125 * 2 * np.pi, qv[1])
 
 
 def _documented_unitary_with_iterations(qv, iter=None):
+    """Unitary of the iter_spec documentation example, which bundles iter repetitions into one call."""
     p(0.5 * 2 * np.pi * iter, qv[0])
     p(0.125 * 2 * np.pi * iter, qv[1])
 
 
 class TestReqK0107QuantumFourierTransform:
-    """REQ-K-0107: The system provides an implementation of the Quantum Fourier Transform (QFT)."""
+    """REQ-K-0107: The system provides an implementation of the Quantum Fourier Transform (QFT).
+
+    Source: reference/Primitives/index.rst, reference/Jasp/Ported Features.rst
+    """
 
     def test_qft_of_zero_state_is_uniform_superposition(self):
         """Normal case: the QFT turns |000> into an equal superposition of all 8 values."""
@@ -87,7 +97,10 @@ class TestReqK0107QuantumFourierTransform:
 
 
 class TestReqK0108QuantumPhaseEstimation:
-    """REQ-K-0108: The system provides an implementation of Quantum Phase Estimation (QPE)."""
+    """REQ-K-0108: The system provides an implementation of Quantum Phase Estimation (QPE).
+
+    Source: reference/Primitives/index.rst, reference/Jasp/Ported Features.rst
+    """
 
     def test_qpe_estimates_documented_phases(self):
         """Normal case: as documented, the phases 0.5 and 0.125 and their sum 0.625 are estimated exactly."""

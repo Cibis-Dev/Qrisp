@@ -14,7 +14,11 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for the shot fallback of backends without per-circuit shots (REQ-K-0146, REQ-K-0147)."""
+"""Requirement-based tests for the shot fallback of backends without per-circuit shots (REQ-K-0146, REQ-K-0147).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/.
+"""
 
 import warnings
 
@@ -26,6 +30,7 @@ from qrisp.interface import QiskitBackend, QrispSimulatorBackend
 
 
 def _shots_per_circuit(job) -> list[int]:
+    """Sum up the counts of each circuit, which gives the number of shots it was executed with."""
     return [sum(counts.values()) for counts in job.result().all_counts]
 
 
@@ -45,7 +50,10 @@ def flip_circuit() -> QuantumCircuit:
 
 
 class TestReqK0146ShotFallbackUsesMaximum:
-    """REQ-K-0146: Backends without per-circuit shots execute a shot list with max(shots)."""
+    """REQ-K-0146: Backends without per-circuit shots execute a shot list with max(shots).
+
+    Source: reference/Backend Interface/Abstract Backend Interface/generated/qrisp.interface.Backend.run_async.rst
+    """
 
     def test_all_circuits_run_with_largest_shot_count(self, qiskit_backend, flip_circuit):
         """Normal case: for the shot list [10, 30] both circuits are executed with 30 shots."""
@@ -93,7 +101,10 @@ class TestReqK0146ShotFallbackUsesMaximum:
 
 
 class TestReqK0147ShotFallbackWarns:
-    """REQ-K-0147: Backends without per-circuit shots emit a UserWarning when the fallback is used."""
+    """REQ-K-0147: Backends without per-circuit shots emit a UserWarning when the fallback is used.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/generated/qrisp.interface.Backend.run_async.rst
+    """
 
     def test_shot_list_triggers_user_warning(self, qiskit_backend, flip_circuit):
         """Normal case: a shot list leads to a UserWarning that names the used maximum."""

@@ -17,6 +17,14 @@
 """Requirement-based tests for BlockEncoding arithmetic, dagger and expectation_value.
 
 Covers REQ-K-0080, REQ-K-0081, REQ-K-0082, REQ-K-0084, REQ-K-0011 and REQ-K-0012.
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+
+Applying a block encoding of A to |psi> with apply_rus yields the normalized state A|psi>, so the expected
+distribution is |A psi|**2 / ||A psi||**2. Without shots, terminal_sampling gives exact probabilities.
+Only expectation_value works with shots, so its documented example is compared with a tolerance.
 """
 
 import numpy as np
@@ -38,6 +46,8 @@ TOLERANCE = 1e-6
 
 
 def _sample(block_encoding, operand_prep):
+    """Apply the block encoding with apply_rus and return the exact distribution without zero entries."""
+
     @terminal_sampling
     def main(be):
         return be.apply_rus(operand_prep)()
@@ -46,12 +56,14 @@ def _sample(block_encoding, operand_prep):
 
 
 def _expected(matrix, state):
+    """Calculate the distribution |A psi|**2 / ||A psi||**2 with NumPy, without zero entries."""
     amplitudes = np.asarray(matrix, dtype=complex) @ np.asarray(state, dtype=complex)
     probabilities = np.abs(amplitudes) ** 2 / np.sum(np.abs(amplitudes) ** 2)
     return {index: float(p) for index, p in enumerate(probabilities) if p > TOLERANCE}
 
 
 def _zero(size=1):
+    """Return a preparation function for the state |0> on size qubits."""
     return lambda: QuantumFloat(size)
 
 
@@ -68,12 +80,14 @@ def _plus():
 
 
 def _psi():
+    """Prepare cos(pi/6)|0> + sin(pi/6)|1>, the same state as the vector PSI."""
     qf = QuantumFloat(1)
     ry(np.pi / 3, qf)
     return qf
 
 
 def _plus_i():
+    """Prepare (|0> + i|1>)/sqrt(2)."""
     qf = QuantumFloat(1)
     h(qf)
     s(qf)
@@ -81,10 +95,12 @@ def _plus_i():
 
 
 def _two_zeros():
+    """Prepare two separate operands in |0>, one for each factor of a Kronecker product."""
     return QuantumFloat(1), QuantumFloat(1)
 
 
 def _documented_prep(phi):
+    """Operand preparation of the expectation_value documentation example."""
     qf = QuantumFloat(2)
     ry(phi, qf[0])
     return qf
@@ -103,7 +119,10 @@ def be_x():
 
 
 class TestReqK0080Subtraction:
-    """REQ-K-0080: The system supports subtraction (-) for BlockEncoding objects."""
+    """REQ-K-0080: The system supports subtraction (-) for BlockEncoding objects.
+
+    Source: general/tutorial/BE_tutorial/BE_vol1.ipynb
+    """
 
     def test_z_minus_x_on_plus_state(self, be_z, be_x):
         """Normal case: (Z - X)|+> is proportional to |1>, so the result is 1 with certainty."""
@@ -150,7 +169,10 @@ class TestReqK0080Subtraction:
 
 
 class TestReqK0081ScalarMultiplication:
-    """REQ-K-0081: The system supports scalar multiplication (*) for BlockEncoding objects."""
+    """REQ-K-0081: The system supports scalar multiplication (*) for BlockEncoding objects.
+
+    Source: general/tutorial/BE_tutorial/BE_vol1.ipynb
+    """
 
     def test_documented_scaled_sum(self):
         """Normal case: as documented, 2*be(H1) + be(H2) and be(H1)*2 + be(H2) give the same result as be(2*H1 + H2)."""
@@ -197,7 +219,10 @@ class TestReqK0081ScalarMultiplication:
 
 
 class TestReqK0082Negation:
-    """REQ-K-0082: The system supports negation for BlockEncoding objects."""
+    """REQ-K-0082: The system supports negation for BlockEncoding objects.
+
+    Source: general/tutorial/BE_tutorial/BE_vol1.ipynb
+    """
 
     def test_negated_z_plus_x(self, be_z, be_x):
         """Normal case: -be(Z) + be(X) on |+> gives 1 with certainty, as (X - Z)|+> is proportional to |1>."""
@@ -233,7 +258,10 @@ class TestReqK0082Negation:
 
 
 class TestReqK0084Kron:
-    """REQ-K-0084: The system supports Kronecker products for BlockEncoding objects."""
+    """REQ-K-0084: The system supports Kronecker products for BlockEncoding objects.
+
+    Source: general/tutorial/BE_tutorial/BE_vol1.ipynb
+    """
 
     def test_x_kron_z_on_two_operands(self, be_x, be_z):
         """Normal case: X kron Z acts on two operands, X flips the first, Z leaves the second at 0."""
@@ -278,7 +306,10 @@ class TestReqK0084Kron:
 
 
 class TestReqK0011Dagger:
-    """REQ-K-0011: The system provides the helper function BlockEncoding.dagger."""
+    """REQ-K-0011: The system provides the helper function BlockEncoding.dagger.
+
+    Source: reference/Block Encodings/BlockEncoding.rst
+    """
 
     def test_dagger_of_real_matrix(self):
         """Normal case: the dagger of [[1, 2], [3, 4]] maps |0> to (1, 2), unlike the original with (1, 3)."""
@@ -327,7 +358,10 @@ class TestReqK0011Dagger:
 
 
 class TestReqK0012ExpectationValue:
-    """REQ-K-0012: The system provides the helper function BlockEncoding.expectation_value."""
+    """REQ-K-0012: The system provides the helper function BlockEncoding.expectation_value.
+
+    Source: reference/Block Encodings/BlockEncoding.rst
+    """
 
     def test_z_on_basis_states(self, be_z):
         """Normal case: the expectation value of Z is +1 on |0> and -1 on |1>."""

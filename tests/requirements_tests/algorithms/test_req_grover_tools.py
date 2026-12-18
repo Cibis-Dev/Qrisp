@@ -14,7 +14,11 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for the Grover tools tag_state and diffuser (REQ-K-0119)."""
+"""Requirement-based tests for the Grover tools tag_state and diffuser (REQ-K-0119).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/.
+"""
 
 import numpy as np
 import pytest
@@ -30,7 +34,10 @@ def _uniform_float(size: int = 2) -> QuantumFloat:
 
 
 class TestReqK0119GroverTools:
-    """REQ-K-0119: The system provides an implementation of the Grover tools."""
+    """REQ-K-0119: The system provides an implementation of the Grover tools.
+
+    Source: reference/Primitives/index.rst, reference/Jasp/Ported Features.rst
+    """
 
     def test_tag_state_flips_sign_of_tagged_value(self):
         """Normal case: tagging 2 in a uniform superposition of 0 to 3 flips only the sign of 2."""

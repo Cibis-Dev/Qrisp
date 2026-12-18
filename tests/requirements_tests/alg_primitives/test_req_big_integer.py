@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for the operator overloads of BigInteger (REQ-K-0066, REQ-K-0067, REQ-K-0068)."""
+"""Requirement-based tests for the operator overloads of BigInteger (REQ-K-0066, REQ-K-0067, REQ-K-0068).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import jax
 import pytest
@@ -28,11 +33,15 @@ MODULUS_128 = 2**128
 
 
 def _doc_pair():
+    """Return the operands 42 and 100 of the documentation example, each made of two 32 bit integers."""
     return BigInteger.create(42, size=2), BigInteger.create(100, size=2)
 
 
 class TestReqK0066BigIntegerArithmetic:
-    """REQ-K-0066: The class BigInteger overloads the standard arithmetic operators."""
+    """REQ-K-0066: The class BigInteger overloads the standard arithmetic operators.
+
+    Source: reference/Jasp/Scalable Integer Type.rst
+    """
 
     def test_documented_addition_and_subtraction(self):
         """Normal case: the documented example gives 42 + 100 = 142 and 100 - 42 = 58."""
@@ -96,7 +105,10 @@ class TestReqK0066BigIntegerArithmetic:
 
 
 class TestReqK0067BigIntegerBitwise:
-    """REQ-K-0067: The class BigInteger overloads the bitwise operators."""
+    """REQ-K-0067: The class BigInteger overloads the bitwise operators.
+
+    Source: reference/Jasp/Scalable Integer Type.rst
+    """
 
     def test_and_or_xor_match_python(self):
         """Normal case: 12 & 10, 12 | 10 and 12 ^ 10 give 8, 14 and 6 like Python integers."""
@@ -147,7 +159,10 @@ class TestReqK0067BigIntegerBitwise:
 
 
 class TestReqK0068BigIntegerComparison:
-    """REQ-K-0068: The class BigInteger overloads the comparison operators."""
+    """REQ-K-0068: The class BigInteger overloads the comparison operators.
+
+    Source: reference/Jasp/Scalable Integer Type.rst
+    """
 
     def test_all_comparisons_for_42_and_100(self):
         """Normal case: the six comparison operators on 42 and 100 give the same answers as Python."""

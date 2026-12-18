@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for the CircuitPass module (REQ-K-0141, REQ-K-0142, REQ-K-0143)."""
+"""Requirement-based tests for the CircuitPass module (REQ-K-0141, REQ-K-0142, REQ-K-0143).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import numpy as np
 import pytest
@@ -32,6 +37,7 @@ from qrisp import (
 
 
 def _documented_circuit():
+    """Circuit of the documented pipeline example, in which all gates cancel each other."""
     qc = QuantumCircuit(2)
     qc.cx(0, 1)
     qc.cx(0, 1)
@@ -41,6 +47,7 @@ def _documented_circuit():
 
 
 def _bell_with_redundant_pair():
+    """Bell circuit with two additional CNOT gates that cancel each other."""
     qc = QuantumCircuit(2)
     qc.h(0)
     qc.cx(0, 1)
@@ -64,6 +71,7 @@ def _identity_pass(qc):
 
 @CircuitPass
 def _prepend_x_pass(qc):
+    """Put an X gate in front, so that the pass deliberately changes the circuit's behavior."""
     new_qc = qc.clearcopy()
     new_qc.x(0)
     for instruction in qc.data:
@@ -73,6 +81,7 @@ def _prepend_x_pass(qc):
 
 @CircuitPass
 def _z_to_rz_pass(qc):
+    """Replace every Z gate with RZ(pi), which is the same gate up to a global phase."""
     new_qc = qc.clearcopy()
     for instruction in qc.data:
         if instruction.op.name == "z":
@@ -83,7 +92,10 @@ def _z_to_rz_pass(qc):
 
 
 class TestReqK0141CircuitPassDecoratorAndWrapper:
-    """REQ-K-0141: The system provides a CircuitPass module that can be used as a decorator or as a wrapper."""
+    """REQ-K-0141: The system provides a CircuitPass module that can be used as a decorator or as a wrapper.
+
+    Source: reference/Circuit Manipulation/Pass Management/index.rst
+    """
 
     def test_decorator_keeps_name_and_forwards_call(self):
         """Normal case: @CircuitPass keeps name and docstring of the function and forwards the call to it."""
@@ -146,7 +158,10 @@ class TestReqK0141CircuitPassDecoratorAndWrapper:
 
 
 class TestReqK0142CircuitPassTypeSafety:
-    """REQ-K-0142: The CircuitPass module enforces type safety for QuantumCircuit to QuantumCircuit transformations."""
+    """REQ-K-0142: The CircuitPass module enforces type safety for QuantumCircuit to QuantumCircuit transformations.
+
+    Source: reference/Circuit Manipulation/Pass Management/index.rst
+    """
 
     def test_non_circuit_input_is_rejected(self):
         """Normal case: passing a list instead of a QuantumCircuit raises TypeError."""
@@ -190,7 +205,10 @@ class TestReqK0142CircuitPassTypeSafety:
 
 
 class TestReqK0143CircuitPassVerification:
-    """REQ-K-0143: The CircuitPass module provides built-in verification capabilities."""
+    """REQ-K-0143: The CircuitPass module provides built-in verification capabilities.
+
+    Source: reference/Circuit Manipulation/Pass Management/index.rst
+    """
 
     def test_compare_unitary_confirms_correct_pass(self):
         """Normal case: fuse_adjacents removes a redundant CNOT pair and compare_unitary confirms the same unitary."""

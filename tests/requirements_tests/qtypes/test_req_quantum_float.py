@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for QuantumFloat (REQ-K-0124 to REQ-K-0136)."""
+"""Requirement-based tests for QuantumFloat (REQ-K-0124 to REQ-K-0136).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import pytest
 import sympy as sp
@@ -41,17 +46,22 @@ QUANTUM_VARIABLE_DOCUMENTED_METHODS = (
 
 
 def _measure_sign(qf: QuantumFloat):
+    """Copy the sign qubit onto a QuantumBool and measure it, as in the documentation example of sign."""
     sign_copy = QuantumBool()
     cx(qf.sign(), sign_copy)
     return sign_copy.get_measurement()
 
 
 def _symbols_by_qubit_index(poly: sp.Expr) -> list[sp.Symbol]:
+    """Sort the symbols of a polynomial by the qubit index at the end of their names."""
     return sorted(poly.free_symbols, key=lambda symbol: int(symbol.name.rsplit("_", 1)[1]))
 
 
 class TestReqK0124InheritsQuantumVariableMethods:
-    """REQ-K-0124: QuantumFloat supports the methods of QuantumVariable."""
+    """REQ-K-0124: QuantumFloat supports the methods of QuantumVariable.
+
+    Source: reference/Quantum Types/QuantumFloat.rst
+    """
 
     def test_inherited_most_likely_returns_decoded_number(self):
         """Normal case: the inherited most_likely returns a number instead of a bitstring."""
@@ -106,7 +116,10 @@ class TestReqK0124InheritsQuantumVariableMethods:
 
 
 class TestReqK0125ExponentShift:
-    """REQ-K-0125: QuantumFloat provides a method for shifting the exponent."""
+    """REQ-K-0125: QuantumFloat provides a method for shifting the exponent.
+
+    Source: reference/Quantum Types/QuantumFloat.rst
+    """
 
     def test_exp_shift_multiplies_value_by_power_of_two(self):
         """Normal case: shifting the value 2 by 2 yields 8."""
@@ -157,7 +170,10 @@ class TestReqK0125ExponentShift:
 
 
 class TestReqK0126QuantumBitShift:
-    """REQ-K-0126: QuantumFloat provides a method for a quantum mechanical bit shift."""
+    """REQ-K-0126: QuantumFloat provides a method for a quantum mechanical bit shift.
+
+    Source: reference/Quantum Types/QuantumFloat.rst
+    """
 
     def test_quantum_bit_shift_multiplies_value_by_power_of_two(self):
         """Normal case: shifting the value 1 by 2 on the quantum device yields 4."""
@@ -211,7 +227,10 @@ class TestReqK0126QuantumBitShift:
 
 
 class TestReqK0127SignificantQubit:
-    """REQ-K-0127: QuantumFloat provides a method to access qubits by significance."""
+    """REQ-K-0127: QuantumFloat provides a method to access qubits by significance.
+
+    Source: reference/Quantum Types/QuantumFloat.rst
+    """
 
     def test_significant_returns_qubit_of_given_power_of_two(self):
         """Normal case: flipping the qubit with significance -2 yields the value 0.25."""
@@ -259,7 +278,10 @@ class TestReqK0127SignificantQubit:
 
 
 class TestReqK0128SignQuery:
-    """REQ-K-0128: QuantumFloat provides a method to query the sign."""
+    """REQ-K-0128: QuantumFloat provides a method to query the sign.
+
+    Source: reference/Quantum Types/QuantumFloat.rst
+    """
 
     def test_sign_reflects_probability_of_negative_values(self):
         """Normal case: two of three equally likely values are negative, so the sign is set with p=2/3."""
@@ -309,7 +331,10 @@ class TestReqK0128SignQuery:
 
 
 class TestReqK0135SignReturnsSignQubit:
-    """REQ-K-0135: The sign method of QuantumFloat returns the qubit representing the sign."""
+    """REQ-K-0135: The sign method of QuantumFloat returns the qubit representing the sign.
+
+    Source: reference/Quantum Types/generated/qrisp.QuantumFloat.sign.rst
+    """
 
     def test_sign_returns_last_qubit_of_register(self):
         """Normal case: the sign is held by the last qubit of a signed QuantumFloat."""
@@ -363,7 +388,10 @@ class TestReqK0135SignReturnsSignQubit:
 
 
 class TestReqK0136SignRaisesForUnsigned:
-    """REQ-K-0136: The sign method of QuantumFloat raises an exception for unsigned QuantumFloats."""
+    """REQ-K-0136: The sign method of QuantumFloat raises an exception for unsigned QuantumFloats.
+
+    Source: reference/Quantum Types/generated/qrisp.QuantumFloat.sign.rst
+    """
 
     def test_sign_of_unsigned_float_raises(self):
         """Normal case: an unsigned QuantumFloat raises a ValueError."""
@@ -405,7 +433,10 @@ class TestReqK0136SignRaisesForUnsigned:
 
 
 class TestReqK0129AddSign:
-    """REQ-K-0129: QuantumFloat provides a method to add a sign."""
+    """REQ-K-0129: QuantumFloat provides a method to add a sign.
+
+    Source: reference/Quantum Types/QuantumFloat.rst
+    """
 
     def test_add_sign_makes_float_signed(self):
         """Normal case: an unsigned QuantumFloat is signed afterwards."""
@@ -456,7 +487,10 @@ class TestReqK0129AddSign:
 
 
 class TestReqK0133AddSignConvertsToSigned:
-    """REQ-K-0133: QuantumFloat.add_sign converts an unsigned QuantumFloat into its signed version."""
+    """REQ-K-0133: QuantumFloat.add_sign converts an unsigned QuantumFloat into its signed version.
+
+    Source: reference/Quantum Types/generated/qrisp.QuantumFloat.add_sign.rst
+    """
 
     def test_negative_value_can_be_encoded_after_add_sign(self):
         """Normal case: after add_sign the value -3 can be encoded."""
@@ -505,7 +539,10 @@ class TestReqK0133AddSignConvertsToSigned:
 
 
 class TestReqK0134AddSignRaisesForSigned:
-    """REQ-K-0134: QuantumFloat.add_sign raises an exception if the QuantumFloat is already signed."""
+    """REQ-K-0134: QuantumFloat.add_sign raises an exception if the QuantumFloat is already signed.
+
+    Source: reference/Quantum Types/generated/qrisp.QuantumFloat.add_sign.rst
+    """
 
     def test_add_sign_of_signed_float_raises(self):
         """Normal case: a QuantumFloat created as signed raises a ValueError."""
@@ -553,7 +590,10 @@ class TestReqK0134AddSignRaisesForSigned:
 
 
 class TestReqK0130Truncate:
-    """REQ-K-0130: QuantumFloat provides a method for truncation."""
+    """REQ-K-0130: QuantumFloat provides a method for truncation.
+
+    Source: reference/Quantum Types/QuantumFloat.rst
+    """
 
     def test_truncate_returns_closest_representable_value(self):
         """Normal case: with precision 0.5, the value 0.5102341 is truncated to 0.5."""
@@ -602,7 +642,10 @@ class TestReqK0130Truncate:
 
 
 class TestReqK0132ExpectationValue:
-    """REQ-K-0132: QuantumFloat provides a method to calculate the expectation value."""
+    """REQ-K-0132: QuantumFloat provides a method to calculate the expectation value.
+
+    Source: reference/Quantum Types/QuantumFloat.rst
+    """
 
     def test_expectation_value_of_uniform_superposition(self):
         """Normal case: the uniform superposition of 0 to 15 has the expectation value 7.5."""
@@ -652,7 +695,10 @@ class TestReqK0132ExpectationValue:
 
 
 class TestReqK0131SemiBooleanPolynomial:
-    """REQ-K-0131: QuantumFloat provides a method for semi-boolean polynomials."""
+    """REQ-K-0131: QuantumFloat provides a method for semi-boolean polynomials.
+
+    Source: reference/Quantum Types/QuantumFloat.rst
+    """
 
     def test_sb_poly_coefficients_of_signed_float(self):
         """Normal case: the documented example has the coefficients 0.5, 1, 2 and 28."""

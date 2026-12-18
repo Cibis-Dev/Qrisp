@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for demultiplexing, cyclic shifting and permuting iterables (REQ-K-0121 to REQ-K-0123)."""
+"""Requirement-based tests for demultiplexing, cyclic shifting and permuting iterables (REQ-K-0121 to REQ-K-0123).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import numpy as np
 import pytest
@@ -33,23 +38,29 @@ from qrisp import (
 
 
 def _counting_array(size: int = 8) -> QuantumArray:
+    """Return a QuantumArray that holds the values 0 to size - 1."""
     qa = QuantumArray(QuantumFloat(3), size)
     qa[:] = np.arange(size)
     return qa
 
 
 def _outcomes_as_lists(qa: QuantumArray) -> dict[tuple, float]:
+    """Return the measured distribution with plain tuples instead of OutcomeArrays as keys."""
     return {tuple(np.asarray(outcome).tolist()): probability for outcome, probability in qa.get_measurement().items()}
 
 
 def _single_outcome(qa: QuantumArray) -> list:
+    """Return the only measured outcome and fail if there is more than one."""
     outcomes = _outcomes_as_lists(qa)
     assert len(outcomes) == 1, f"expected exactly one outcome, got {outcomes}"
     return list(next(iter(outcomes)))
 
 
 class TestReqK0121Demux:
-    """REQ-K-0121: The system provides a demultiplexing function for quantum arguments."""
+    """REQ-K-0121: The system provides a demultiplexing function for quantum arguments.
+
+    Source: reference/Primitives/index.rst
+    """
 
     def test_input_is_moved_to_position_given_by_index(self):
         """Normal case: as documented, a set QuantumBool lands at position 0 or 2, depending on the index."""
@@ -110,7 +121,10 @@ class TestReqK0121Demux:
 
 
 class TestReqK0122CyclicShift:
-    """REQ-K-0122: The system provides a shifting function for quantum arguments."""
+    """REQ-K-0122: The system provides a shifting function for quantum arguments.
+
+    Source: reference/Primitives/index.rst
+    """
 
     def test_shift_by_two(self):
         """Normal case: as documented, shifting 0 to 7 by 2 yields [6, 7, 0, 1, 2, 3, 4, 5]."""
@@ -167,7 +181,10 @@ class TestReqK0122CyclicShift:
 
 
 class TestReqK0123PermuteIterable:
-    """REQ-K-0123: The system provides a permutation function for quantum arguments (permute_iterable)."""
+    """REQ-K-0123: The system provides a permutation function for quantum arguments (permute_iterable).
+
+    Source: reference/Primitives/index.rst
+    """
 
     def test_documented_permutation(self):
         """Normal case: as documented, the permutation [1, 0, 3, 7, 5, 2, 6, 4] reorders 0 to 7 accordingly."""

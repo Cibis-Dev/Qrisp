@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for QuantumSession (REQ-K-0183 to REQ-K-0186)."""
+"""Requirement-based tests for QuantumSession (REQ-K-0183 to REQ-K-0186).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import numpy as np
 import pytest
@@ -35,6 +40,7 @@ from qrisp import (
 
 
 def _product_of_three_and_five() -> QuantumFloat:
+    """Calculate 3 * 5 with sbp_mult on 5 qubits each, as in the compile documentation example."""
     factor_0 = QuantumFloat(5)
     factor_0[:] = 3
     factor_1 = QuantumFloat(5)
@@ -43,7 +49,10 @@ def _product_of_three_and_five() -> QuantumFloat:
 
 
 class TestReqK0183Compile:
-    """REQ-K-0183: QuantumSession provides a method to compile the circuit."""
+    """REQ-K-0183: QuantumSession provides a method to compile the circuit.
+
+    Source: reference/Core/QuantumSession.rst
+    """
 
     def test_compile_reuses_qubits_of_deleted_variables(self):
         """Normal case: a variable created after a deletion reuses the freed qubits in the compiled circuit."""
@@ -107,7 +116,10 @@ class TestReqK0183Compile:
 
 
 class TestReqK0184Statevector:
-    """REQ-K-0184: QuantumSession provides a method to calculate the statevector."""
+    """REQ-K-0184: QuantumSession provides a method to calculate the statevector.
+
+    Source: reference/Core/QuantumSession.rst
+    """
 
     def test_statevector_function_returns_amplitudes(self):
         """Normal case: the documented sum 2 + (0.5 or 3.5) has the amplitudes 1/sqrt(2), -i/sqrt(2) and 0."""
@@ -162,7 +174,10 @@ class TestReqK0184Statevector:
 
 
 class TestReqK0185Depth:
-    """REQ-K-0185: QuantumSession provides a method to determine the circuit depth (inherited from QuantumCircuit)."""
+    """REQ-K-0185: QuantumSession provides a method to determine the circuit depth (inherited from QuantumCircuit).
+
+    Source: reference/Core/QuantumSession.rst
+    """
 
     def test_depth_of_sequential_gates(self):
         """Normal case: H followed by two dependent CNOTs has the depth 3."""
@@ -222,7 +237,10 @@ class TestReqK0185Depth:
 
 
 class TestReqK0186CnotCount:
-    """REQ-K-0186: QuantumSession provides a method to determine the number of CNOT gates."""
+    """REQ-K-0186: QuantumSession provides a method to determine the number of CNOT gates.
+
+    Source: reference/Core/QuantumSession.rst
+    """
 
     def test_cnot_count_of_chain(self):
         """Normal case: two CNOTs are counted as 2."""

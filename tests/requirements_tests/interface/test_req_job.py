@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for JobStatus and the Job interface (REQ-K-0148 to REQ-K-0240)."""
+"""Requirement-based tests for JobStatus and the Job interface (REQ-K-0148 to REQ-K-0240).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import pytest
 from qiskit.providers.basic_provider import BasicSimulator
@@ -79,7 +84,10 @@ def flip_circuit() -> QuantumCircuit:
 
 
 class TestReqK0239JobStates:
-    """REQ-K-0239: The system provides the job states INITIALIZING, QUEUED, RUNNING, DONE, CANCELLED and ERROR."""
+    """REQ-K-0239: The system provides the job states INITIALIZING, QUEUED, RUNNING, DONE, CANCELLED and ERROR.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/JobStatus.rst
+    """
 
     def test_all_documented_states_exist_in_lifecycle_order(self):
         """Normal case: JobStatus contains the six documented states in their lifecycle order."""
@@ -117,7 +125,10 @@ class TestReqK0239JobStates:
 
 
 class TestReqK0240FinalStates:
-    """REQ-K-0240: The system provides a method that identifies terminal job states."""
+    """REQ-K-0240: The system provides a method that identifies terminal job states.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/JobStatus.rst
+    """
 
     def test_final_states_are_done_cancelled_and_error(self):
         """Normal case: final_states returns DONE, CANCELLED and ERROR."""
@@ -162,7 +173,10 @@ class TestReqK0240FinalStates:
 
 
 class TestReqK0236JobId:
-    """REQ-K-0236: The job interface provides a property for the job ID."""
+    """REQ-K-0236: The job interface provides a property for the job ID.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/Job.rst
+    """
 
     def test_job_id_is_taken_from_provider(self, qiskit_backend):
         """Normal case: a QiskitJob exposes the identifier the provider assigned."""
@@ -222,7 +236,10 @@ class TestReqK0236JobId:
 
 
 class TestReqK0237JobBackend:
-    """REQ-K-0237: The job interface provides a property for the backend."""
+    """REQ-K-0237: The job interface provides a property for the backend.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/Job.rst
+    """
 
     def test_job_references_creating_backend(self, simulator_backend, flip_circuit):
         """Normal case: a job knows the backend that created it."""
@@ -266,7 +283,10 @@ class TestReqK0237JobBackend:
 
 
 class TestReqK0238LastKnownStatusProperty:
-    """REQ-K-0238: The job interface provides a property for the last known status."""
+    """REQ-K-0238: The job interface provides a property for the last known status.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/Job.rst
+    """
 
     def test_last_known_status_of_finished_job(self, simulator_backend, flip_circuit):
         """Normal case: the last known status of a finished simulator job is DONE."""
@@ -310,7 +330,10 @@ class TestReqK0238LastKnownStatusProperty:
 
 
 class TestReqK0148LastKnownStatusInitial:
-    """REQ-K-0148: last_known_status is initialised to INITIALIZING."""
+    """REQ-K-0148: last_known_status is initialised to INITIALIZING.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/generated/qrisp.interface.Job.last_known_status.rst
+    """
 
     def test_new_simulator_job_starts_initializing(self, simulator_backend, flip_circuit):
         """Normal case: a simulator job that has not been submitted yet is INITIALIZING."""
@@ -349,7 +372,10 @@ class TestReqK0148LastKnownStatusInitial:
 
 
 class TestReqK0149LastKnownStatusUpdated:
-    """REQ-K-0149: last_known_status is updated by calls to status, result or refresh."""
+    """REQ-K-0149: last_known_status is updated by calls to status, result or refresh.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/generated/qrisp.interface.Job.last_known_status.rst
+    """
 
     def test_status_updates_last_known_status(self, qiskit_backend, flip_circuit):
         """Normal case: the cached QUEUED becomes DONE once status queries the finished provider job."""
@@ -401,7 +427,10 @@ class TestReqK0149LastKnownStatusUpdated:
 
 
 class TestReqK0235StatusMethod:
-    """REQ-K-0235: The job interface provides a method to query the status."""
+    """REQ-K-0235: The job interface provides a method to query the status.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/Job.rst
+    """
 
     def test_status_of_finished_simulator_job(self, simulator_backend, flip_circuit):
         """Normal case: a finished simulator job reports DONE."""
@@ -452,7 +481,10 @@ class TestReqK0235StatusMethod:
 
 
 class TestReqK0233ResultMethod:
-    """REQ-K-0233: The job interface provides a method to retrieve the result."""
+    """REQ-K-0233: The job interface provides a method to retrieve the result.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/Job.rst
+    """
 
     def test_result_contains_counts_of_all_shots(self, simulator_backend, flip_circuit):
         """Normal case: 100 shots of the X circuit all yield the outcome '1'."""
@@ -499,7 +531,10 @@ class TestReqK0233ResultMethod:
 
 
 class TestReqK0234CancelMethod:
-    """REQ-K-0234: The job interface provides a method to cancel a job."""
+    """REQ-K-0234: The job interface provides a method to cancel a job.
+
+    Source: reference/Backend Interface/Abstract Backend Interface/Job.rst
+    """
 
     def test_cancel_running_job(self, qiskit_backend):
         """Normal case: cancelling a running job returns True and the job ends up CANCELLED."""

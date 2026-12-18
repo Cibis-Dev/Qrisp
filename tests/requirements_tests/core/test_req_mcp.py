@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for the multi-controlled phase gate mcp (REQ-K-0092, REQ-K-0093)."""
+"""Requirement-based tests for the multi-controlled phase gate mcp (REQ-K-0092, REQ-K-0093).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import numpy as np
 import pytest
@@ -23,12 +28,14 @@ from qrisp import QuantumVariable, h, mcp
 
 
 def _amplitudes(qv: QuantumVariable) -> dict[str, complex]:
+    """Return the amplitude of every basis state, keyed by its bitstring."""
     amplitude = qv.qs.statevector("function")
     labels = [qv.decoder(i) for i in range(2**qv.size)]
     return {label: complex(amplitude({qv: label})) for label in labels}
 
 
 def _negative_labels(qv: QuantumVariable) -> list[str]:
+    """Return the basis states with a negative amplitude, i.e. those that received the phase pi."""
     return [label for label, value in _amplitudes(qv).items() if value.real < 0]
 
 
@@ -39,13 +46,17 @@ def _uniform_variable(size: int) -> QuantumVariable:
 
 
 def _gate_counts(size: int, method: str) -> dict[str, int]:
+    """Count the gates of an mcp on size qubits after compiling and transpiling it."""
     qv = QuantumVariable(size)
     mcp(np.pi / 3, qv, method=method)
     return dict(qv.qs.compile().transpile().count_ops())
 
 
 class TestReqK0092MultiControlledPhase:
-    """REQ-K-0092: The system applies a multi-controlled phase gate."""
+    """REQ-K-0092: The system applies a multi-controlled phase gate.
+
+    Source: reference/Primitives/generated/qrisp.mcp.rst
+    """
 
     def test_phase_is_applied_only_if_all_qubits_are_one(self):
         """Normal case: with phase pi on 3 qubits in superposition, only '111' changes its sign."""
@@ -93,7 +104,10 @@ class TestReqK0092MultiControlledPhase:
 
 
 class TestReqK0093McpMethods:
-    """REQ-K-0093: mcp supports the synthesis methods gray, balauca and auto."""
+    """REQ-K-0093: mcp supports the synthesis methods gray, balauca and auto.
+
+    Source: reference/Primitives/generated/qrisp.mcp.rst
+    """
 
     def test_all_methods_produce_the_same_state(self):
         """Normal case: gray, balauca and auto lead to the same amplitudes on 3 qubits."""

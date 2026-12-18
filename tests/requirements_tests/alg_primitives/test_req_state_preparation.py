@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for state, Dicke state and unbalanced W state preparation (REQ-K-0114 to REQ-K-0116)."""
+"""Requirement-based tests for state, Dicke state and unbalanced W state preparation (REQ-K-0114 to REQ-K-0116).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import numpy as np
 import pytest
@@ -25,11 +30,13 @@ DOCUMENTED_TARGET = np.array([0, 1, 2, 3], dtype=float)
 
 
 def _real_amplitudes(qf: QuantumFloat) -> list[float]:
+    """Return the real parts of the amplitudes, ordered by the encoded value."""
     amplitude = qf.qs.statevector("function")
     return [float(np.real(amplitude({qf: i}))) for i in range(2**qf.size)]
 
 
 def _dicke(size, hamming_weight, **kwargs):
+    """Set the last hamming_weight qubits to 1, as dicke_state requires, and prepare the Dicke state."""
     qv = QuantumVariable(size)
     for i in range(size - hamming_weight, size):
         x(qv[i])
@@ -38,7 +45,10 @@ def _dicke(size, hamming_weight, **kwargs):
 
 
 class TestReqK0114StatePreparation:
-    """REQ-K-0114: The system provides an implementation for quantum state preparation."""
+    """REQ-K-0114: The system provides an implementation for quantum state preparation.
+
+    Source: reference/Primitives/index.rst
+    """
 
     def test_prepare_documented_target_vector(self):
         """Normal case: as documented, the normalized vector (0, 1, 2, 3)/sqrt(14) becomes the amplitudes."""
@@ -86,7 +96,10 @@ class TestReqK0114StatePreparation:
 
 
 class TestReqK0115DickeState:
-    """REQ-K-0115: The system provides an implementation for Dicke state preparation."""
+    """REQ-K-0115: The system provides an implementation for Dicke state preparation.
+
+    Source: reference/Primitives/index.rst
+    """
 
     def test_dicke_state_of_weight_two_on_four_qubits(self):
         """Normal case: as documented, from '0011' all 6 states with two ones appear with probability 1/6."""
@@ -128,7 +141,10 @@ class TestReqK0115DickeState:
 
 
 class TestReqK0116UnbalancedWState:
-    """REQ-K-0116: The system provides an implementation for unbalanced W state preparation."""
+    """REQ-K-0116: The system provides an implementation for unbalanced W state preparation.
+
+    Source: reference/Primitives/index.rst
+    """
 
     def test_documented_amplitudes(self):
         """Normal case: as documented, (1j, 2, 3, 4) yields the probabilities 1/30, 4/30, 9/30 and 16/30."""

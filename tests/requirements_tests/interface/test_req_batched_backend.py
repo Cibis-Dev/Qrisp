@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for BatchedBackend (REQ-K-0172 to REQ-K-0174)."""
+"""Requirement-based tests for BatchedBackend (REQ-K-0172 to REQ-K-0174).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import pytest
 
@@ -43,6 +48,7 @@ class _CountingBackend(QrispSimulatorBackend):
 
 
 def _documented_variables() -> list[QuantumFloat]:
+    """QuantumFloats of the documentation example, holding 2, 5 and a superposition of 0 and 1."""
     qf1 = QuantumFloat(3)
     qf1[:] = 2
     qf2 = QuantumFloat(3)
@@ -53,6 +59,7 @@ def _documented_variables() -> list[QuantumFloat]:
 
 
 def _flip_circuit() -> QuantumCircuit:
+    """One qubit circuit that applies X and measures, so every shot yields the outcome '1'."""
     qc = QuantumCircuit(1, 1)
     qc.x(0)
     qc.measure(0, 0)
@@ -60,7 +67,10 @@ def _flip_circuit() -> QuantumCircuit:
 
 
 class TestReqK0172CollectsMeasurements:
-    """REQ-K-0172: A BatchedBackend collects circuits triggered by get_measurement instead of submitting each one."""
+    """REQ-K-0172: A BatchedBackend collects circuits triggered by get_measurement instead of submitting each one.
+
+    Source: reference/Backend Interface/index.rst
+    """
 
     def test_measurements_are_collected_without_submission(self):
         """Normal case: as documented, three get_measurement calls submit nothing and queue three circuits."""
@@ -118,7 +128,10 @@ class TestReqK0172CollectsMeasurements:
 
 
 class TestReqK0173CollectsUntilDispatch:
-    """REQ-K-0173: A BatchedBackend collects circuits until dispatch is called explicitly."""
+    """REQ-K-0173: A BatchedBackend collects circuits until dispatch is called explicitly.
+
+    Source: reference/Backend Interface/index.rst
+    """
 
     def test_dispatch_populates_all_results(self):
         """Normal case: after dispatch the three documented results are {2: 1.0}, {5: 1.0} and {0: 0.5, 1: 0.5}."""
@@ -183,7 +196,10 @@ class TestReqK0173CollectsUntilDispatch:
 
 
 class TestReqK0174SingleSubmission:
-    """REQ-K-0174: A BatchedBackend submits all collected circuits in a single run_async call on dispatch."""
+    """REQ-K-0174: A BatchedBackend submits all collected circuits in a single run_async call on dispatch.
+
+    Source: reference/Backend Interface/index.rst
+    """
 
     def test_dispatch_submits_all_circuits_in_one_call(self):
         """Normal case: as documented, three collected circuits are submitted in exactly one call."""

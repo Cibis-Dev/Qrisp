@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for the terminal_sampling decorator (REQ-K-0103, REQ-K-0104)."""
+"""Requirement-based tests for the terminal_sampling decorator (REQ-K-0103, REQ-K-0104).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import pytest
 
@@ -36,6 +41,7 @@ def _five():
 
 
 def _documented_kernel(i):
+    """Kernel of the documentation example, which entangles qubit i of a QuantumFloat with a QuantumBool."""
     qf = QuantumFloat(8)
     qbl = QuantumBool()
     h(qf[i])
@@ -44,7 +50,10 @@ def _documented_kernel(i):
 
 
 class TestReqK0103TerminalSamplingSimulation:
-    """REQ-K-0103: terminal_sampling lets the compiler simulate the program with a statevector simulator."""
+    """REQ-K-0103: terminal_sampling lets the compiler simulate the program with a statevector simulator.
+
+    Source: general/tutorial/BE_tutorial/BE_vol1.ipynb
+    """
 
     def test_default_returns_exact_probabilities(self):
         """Normal case: without shots the simulated state gives the exact probabilities 0.5 and 0.5 for a coin."""
@@ -69,7 +78,7 @@ class TestReqK0103TerminalSamplingSimulation:
         assert result == {5.0: 1.0}
 
     def test_classical_return_value_is_rejected(self):
-        """Error case: as documented, a kernel that returns a measured classical value raises ValueError."""
+        """Error case: as documented, classical return values are not supported, a measured value raises ValueError."""
 
         # Arrange
         @terminal_sampling
@@ -99,7 +108,10 @@ class TestReqK0103TerminalSamplingSimulation:
 
 
 class TestReqK0104TerminalSamplingDistribution:
-    """REQ-K-0104: The terminal_sampling decorator samples the final measurement distribution automatically."""
+    """REQ-K-0104: The terminal_sampling decorator samples the final measurement distribution automatically.
+
+    Source: general/tutorial/BE_tutorial/BE_vol1.ipynb
+    """
 
     def test_shots_give_counts_that_add_up(self):
         """Normal case: 1000 shots on a coin give integer counts for 0 and 1 that add up to 1000."""

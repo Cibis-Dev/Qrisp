@@ -14,7 +14,11 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for ported Jasp features, QuantumFloat arithmetic and dynamic mcx (REQ-K-0153, 0154)."""
+"""Requirement-based tests for ported Jasp features, QuantumFloat arithmetic and dynamic mcx (REQ-K-0153, 0154).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/.
+"""
 
 import pytest
 
@@ -29,6 +33,7 @@ def _prepared(value, size=4):
 
 
 def _all_controls_set(n):
+    """Apply mcx with n controls that are all 1 and return the measured target, which must be True."""
     controls = QuantumVariable(n)
     target = QuantumBool()
     x(controls)
@@ -37,7 +42,10 @@ def _all_controls_set(n):
 
 
 class TestReqK0153JaspQuantumFloatArithmetic:
-    """REQ-K-0153: The system supports arithmetic and comparisons with unsigned integer QuantumFloats in Jasp mode."""
+    """REQ-K-0153: The system supports arithmetic and comparisons with unsigned integer QuantumFloats in Jasp mode.
+
+    Source: reference/Jasp/Ported Features.rst
+    """
 
     def test_arithmetic_and_comparisons_of_3_and_5(self):
         """Normal case: in Jasp mode 3 and 5 give sum 8, product 15, difference 2, 3 < 5 true and 3 == 5 false."""
@@ -126,7 +134,10 @@ class TestReqK0153JaspQuantumFloatArithmetic:
 
 
 class TestReqK0154DynamicMcx:
-    """REQ-K-0154: The system supports mcx with a dynamic number of control qubits."""
+    """REQ-K-0154: The system supports mcx with a dynamic number of control qubits.
+
+    Source: reference/Jasp/Ported Features.rst
+    """
 
     def test_flips_target_for_several_control_counts(self):
         """Normal case: one jaspified function flips the target for 1, 2, 3 and 5 controls given at runtime."""

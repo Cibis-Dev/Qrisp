@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for QuantumArray (REQ-K-0022 to REQ-K-0182)."""
+"""Requirement-based tests for QuantumArray (REQ-K-0022 to REQ-K-0182).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import numpy as np
 import pytest
@@ -30,13 +35,17 @@ def _encoded_array(values, qtype) -> QuantumArray:
 
 
 def _deterministic_outcome(qa: QuantumArray) -> np.ndarray:
+    """Return the only measured outcome as a NumPy array and fail if there is more than one."""
     result = qa.get_measurement()
     assert len(result) == 1, f"expected exactly one outcome, got {dict(result)}"
     return np.asarray(next(iter(result)))
 
 
 class TestReqK0022Slicing:
-    """REQ-K-0022: The system provides slicing for QuantumArray."""
+    """REQ-K-0022: The system provides slicing for QuantumArray.
+
+    Source: reference/index.rst
+    """
 
     def test_slice_returns_sub_array_with_selected_values(self):
         """Normal case: the slice [1:3] of [0, 1, 2, 3] is a QuantumArray holding [1, 2]."""
@@ -93,7 +102,7 @@ class TestReqK0022Slicing:
         strict=True,
     )
     def test_row_index_beyond_first_axis_raises(self):
-        """Error case (finding): like numpy, the row index 5 of a 2x2 array is rejected."""
+        """Finding: like numpy, the row index 5 of a 2x2 array is rejected."""
         # Arrange
         qa = QuantumArray(QuantumFloat(2), shape=(2, 2))
 
@@ -103,7 +112,10 @@ class TestReqK0022Slicing:
 
 
 class TestReqK0023Reshape:
-    """REQ-K-0023: The system provides reshaping for QuantumArray."""
+    """REQ-K-0023: The system provides reshaping for QuantumArray.
+
+    Source: reference/index.rst
+    """
 
     def test_reshape_into_three_dimensions(self):
         """Normal case: the values 0 to 7 are reshaped into a 2x2x2 array as in the documentation."""
@@ -152,7 +164,10 @@ class TestReqK0023Reshape:
 
 
 class TestReqK0024Transpose:
-    """REQ-K-0024: The system provides transposing for QuantumArray."""
+    """REQ-K-0024: The system provides transposing for QuantumArray.
+
+    Source: reference/index.rst
+    """
 
     def test_transpose_swaps_rows_and_columns(self):
         """Normal case: the 2x3 array [[0, 1, 2], [3, 4, 5]] becomes the 3x2 array [[0, 3], [1, 4], [2, 5]]."""
@@ -201,7 +216,10 @@ class TestReqK0024Transpose:
 
 
 class TestReqK0025Concatenate:
-    """REQ-K-0025: The system provides concatenation for QuantumArray."""
+    """REQ-K-0025: The system provides concatenation for QuantumArray.
+
+    Source: reference/index.rst
+    """
 
     def test_concatenate_appends_second_array(self):
         """Normal case: [0, 1] and [2, 3] are concatenated to [0, 1, 2, 3]."""
@@ -256,7 +274,10 @@ class TestReqK0025Concatenate:
 
 
 class TestReqK0179Addition:
-    """REQ-K-0179: The system provides addition for QuantumArray."""
+    """REQ-K-0179: The system provides addition for QuantumArray.
+
+    Source: reference/Core/QuantumArray.rst
+    """
 
     def test_element_wise_addition_of_two_arrays(self):
         """Normal case: the identity matrix plus itself yields [[2, 0], [0, 2]]."""
@@ -306,7 +327,10 @@ class TestReqK0179Addition:
 
 
 class TestReqK0180Subtraction:
-    """REQ-K-0180: The system provides subtraction for QuantumArray."""
+    """REQ-K-0180: The system provides subtraction for QuantumArray.
+
+    Source: reference/Core/QuantumArray.rst
+    """
 
     def test_element_wise_subtraction_of_two_arrays(self):
         """Normal case: [3, 2] minus [1, 2] yields [2, 0]."""
@@ -355,7 +379,10 @@ class TestReqK0180Subtraction:
 
 
 class TestReqK0181Multiplication:
-    """REQ-K-0181: The system provides multiplication for QuantumArray."""
+    """REQ-K-0181: The system provides multiplication for QuantumArray.
+
+    Source: reference/Core/QuantumArray.rst
+    """
 
     def test_element_wise_multiplication_of_two_arrays(self):
         """Normal case: the identity matrix times itself yields the identity matrix."""
@@ -403,7 +430,10 @@ class TestReqK0181Multiplication:
 
 
 class TestReqK0182Comparison:
-    """REQ-K-0182: The system provides comparison operators for QuantumArray."""
+    """REQ-K-0182: The system provides comparison operators for QuantumArray.
+
+    Source: reference/Core/QuantumArray.rst
+    """
 
     def test_element_wise_equality_returns_quantum_bool_array(self):
         """Normal case: comparing [[0, 1], [2, 3]] with [[0, 3], [2, 1]] yields [[True, False], [True, False]]."""

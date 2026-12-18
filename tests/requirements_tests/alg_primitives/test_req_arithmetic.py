@@ -14,7 +14,12 @@
 # * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
 # ********************************************************************************
 
-"""Requirement-based tests for quantum adders and QuantumFloat multiplication (REQ-K-0085 to REQ-K-0097)."""
+"""Requirement-based tests for quantum adders and QuantumFloat multiplication (REQ-K-0085 to REQ-K-0097).
+
+"Source" in a class docstring names the documentation page the requirement was derived from, relative to
+documentation/source/. "As documented" in a test refers to that page or to the docstring of the tested
+function or class.
+"""
 
 import pytest
 
@@ -38,6 +43,7 @@ QCLA_DEPRECATION = "deprecated"
 
 
 def _add(adder, a_value, b_value, size=4):
+    """Encode both values, run the adder in place and return both QuantumFloats."""
     a = QuantumFloat(size)
     b = QuantumFloat(size)
     a[:] = a_value
@@ -47,6 +53,10 @@ def _add(adder, a_value, b_value, size=4):
 
 
 def _control_after_adding_zero(adder):
+    """Measure the control qubit after a controlled addition of 0 between two Hadamard gates.
+
+    Adding 0 changes nothing, so the control returns to False unless the adder introduces a relative phase.
+    """
     control_bool = QuantumBool()
     zero = QuantumFloat(1)
     target = QuantumFloat(1)
@@ -59,6 +69,7 @@ def _control_after_adding_zero(adder):
 
 
 def _remaud(a_value, b_value, size=4):
+    """Add a_value onto b_value with remaud_adder and return the joint distribution of a, b and the carry."""
     a = QuantumFloat(size)
     b = QuantumFloat(size)
     carry = QuantumBool()
@@ -77,7 +88,10 @@ def _factors(x_value, y_value, size=3, signed=False):
 
 
 class TestReqK0085FourierAdder:
-    """REQ-K-0085: The system provides the adder implementation fourier_adder."""
+    """REQ-K-0085: The system provides the adder implementation fourier_adder.
+
+    Source: general/tutorial/FT_compilation.ipynb
+    """
 
     def test_fourier_adder_adds_in_place(self):
         """Normal case: as documented, b = 5 becomes 9 after adding a = 4, and a stays 4."""
@@ -116,7 +130,10 @@ class TestReqK0085FourierAdder:
 
 
 class TestReqK0086CuccaroAdder:
-    """REQ-K-0086: The system provides the adder implementation cucarro_adder (implemented as cuccaro_adder)."""
+    """REQ-K-0086: The system provides the adder implementation cucarro_adder (implemented as cuccaro_adder).
+
+    Source: general/tutorial/FT_compilation.ipynb
+    """
 
     def test_cuccaro_adder_adds_in_place(self):
         """Normal case: b = 5 becomes 9 after adding a = 4."""
@@ -161,7 +178,10 @@ class TestReqK0086CuccaroAdder:
 
 
 class TestReqK0087GidneyAdder:
-    """REQ-K-0087: The system provides the adder implementation gidney_adder."""
+    """REQ-K-0087: The system provides the adder implementation gidney_adder.
+
+    Source: general/tutorial/FT_compilation.ipynb
+    """
 
     def test_gidney_adder_adds_in_place(self):
         """Normal case: as documented, b = 5 becomes 9 after adding a = 4."""
@@ -228,7 +248,10 @@ class TestReqK0087GidneyAdder:
 
 
 class TestReqK0088Qcla:
-    """REQ-K-0088: The system provides the adder implementation qcla."""
+    """REQ-K-0088: The system provides the adder implementation qcla.
+
+    Source: general/tutorial/FT_compilation.ipynb
+    """
 
     def test_qcla_adds_in_place(self):
         """Normal case: as documented, b = 15 becomes 19 after adding a = 4 on 8 qubits."""
@@ -302,7 +325,10 @@ class TestReqK0088Qcla:
 
 
 class TestReqK0096RemaudAdderEqualSizes:
-    """REQ-K-0096: qrisp.remaud_adder requires operands a and b of the same size N."""
+    """REQ-K-0096: qrisp.remaud_adder requires operands a and b of the same size N.
+
+    Source: reference/Primitives/generated/qrisp.remaud_adder.rst
+    """
 
     def test_operands_of_equal_size_are_added(self):
         """Normal case: as documented, with N = 4 for both operands, b = 5 becomes 9 and no carry is set."""
@@ -386,7 +412,10 @@ class TestReqK0096RemaudAdderEqualSizes:
 
 
 class TestReqK0097RemaudAdderCarry:
-    """REQ-K-0097: qrisp.remaud_adder stores the overflow of the addition in the carry qubit z."""
+    """REQ-K-0097: qrisp.remaud_adder stores the overflow of the addition in the carry qubit z.
+
+    Source: reference/Primitives/generated/qrisp.remaud_adder.rst
+    """
 
     def test_overflow_is_stored_in_carry(self):
         """Normal case: 9 + 9 = 18 leaves 18 - 16 = 2 in b and sets the carry."""
@@ -448,7 +477,10 @@ class TestReqK0097RemaudAdderCarry:
 
 
 class TestReqK0089QuantumFloatMultiplication:
-    """REQ-K-0089: The system multiplies two QuantumFloat objects."""
+    """REQ-K-0089: The system multiplies two QuantumFloat objects.
+
+    Source: reference/Primitives/generated/qrisp.hybrid_mult.rst
+    """
 
     def test_multiplication_of_two_quantum_floats(self):
         """Normal case: 3 * 4 = 12, both with hybrid_mult and with the * operator."""
@@ -504,7 +536,10 @@ class TestReqK0089QuantumFloatMultiplication:
 
 
 class TestReqK0090ClassicalFactor:
-    """REQ-K-0090: The multiplication of QuantumFloat objects supports optional classical factors."""
+    """REQ-K-0090: The multiplication of QuantumFloat objects supports optional classical factors.
+
+    Source: reference/Primitives/generated/qrisp.hybrid_mult.rst
+    """
 
     def test_classical_factor_scales_product(self):
         """Normal case: as documented, 3 * 4 with the classical factor 2 yields 24."""
