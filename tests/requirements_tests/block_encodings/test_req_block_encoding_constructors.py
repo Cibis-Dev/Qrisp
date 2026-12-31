@@ -163,15 +163,8 @@ class TestReqK0098FromArray:
         # Assert
         assert result == pytest.approx({0: 1 / 30, 1: 4 / 30, 2: 9 / 30, 3: 16 / 30})
 
-    @pytest.mark.xfail(
-        reason=(
-            "from_array documents csr_array as accepted type, but QubitOperator.from_matrix only accepts "
-            "ndarray and csr_matrix and raises 'Cannot construct QubitOperator from type csr_array'."
-        ),
-        strict=True,
-    )
     def test_documented_csr_array_input(self):
-        """Finding: a scipy csr_array is a documented input type, but from_array raises an exception for it."""
+        """Variant: as documented, a scipy csr_array is accepted and gives the same distribution as NumPy."""
         # Act
         result = _sample(BlockEncoding.from_array(csr_array(A_NON_HERMITIAN)), _zero())
 
